@@ -1,63 +1,202 @@
 <!doctype html>
-<html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14532d"><meta name="description" content="Sorteie participantes em equipes, mesmo quando os grupos ficam incompletos.">
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d" id="themeColor">
+<meta name="description" content="Sorteie participantes em equipes, mesmo quando os grupos ficam incompletos.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Sorteio de Equipes</title>
+<script>
+(function(){try{document.documentElement.dataset.theme=localStorage.getItem('sorteio-equipes-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();
+</script>
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17221b;background:#f3f6f3}html{min-height:100%;background:#f3f6f3}*{box-sizing:border-box}body{margin:0;padding:16px;width:100%;max-width:none;min-height:100vh;min-height:100dvh;background:#f3f6f3}.app{width:100%;max-width:680px;margin:0 auto;background:white;border-radius:20px;padding:clamp(16px,4vw,24px);box-shadow:0 4px 22px #0001}h1{margin:0 0 5px;font-size:clamp(23px,5vw,29px)}h2{font-size:21px}p{color:#59675e;margin:5px 0 16px}.section{border-top:1px solid #e4ebe5;padding-top:17px;margin-top:17px}label{display:block;font-weight:650;margin:10px 0 6px}input,textarea{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:11px;font:inherit;background:white}textarea{min-height:150px;resize:vertical}.choices{display:flex;gap:8px}.choices button{flex:1;background:#e8f1e9;color:#14532d;margin-top:0}.choices button.active{background:#14532d;color:white}button{border:0;border-radius:12px;padding:14px 12px;font:inherit;font-weight:700;background:#14532d;color:white;cursor:pointer;margin-top:10px;width:100%}button.secondary{background:#e8eee9;color:#193d27}.note{background:#f0f5f1;padding:12px;border-radius:12px;color:#405348;font-size:14px}.team{border:1px solid #dce6de;border-radius:14px;padding:14px;margin:12px 0}.team h3{margin:0 0 12px}.head{font-weight:750;color:#14532d}.member{padding:7px 0;border-top:1px solid #edf1ed}#error{color:#b42318;font-weight:600}.hidden{display:none}.small{font-size:13px}.muted{color:#68766d}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{margin-top:8px}@media(max-width:420px){body{padding:9px}.app{border-radius:15px}.actions{grid-template-columns:1fr}}
-
-/* Modo escuro */
-html.dark{background:#101713!important;color-scheme:dark;min-height:100%;width:100%;}
-html.dark body,body.dark{background:#101713!important;color:#e6eee8;min-height:100vh;min-height:100dvh;width:100%;max-width:none;}
-body.dark .app{background:#19231d;box-shadow:0 4px 22px #0005}
-body.dark p,body.dark .muted{color:#aab8ae}
-body.dark .section{border-color:#34443a}
-body.dark input,body.dark textarea{background:#111a14;color:#edf5ef;border-color:#46594b}
-body.dark input::placeholder,body.dark textarea::placeholder{color:#91a095}
-body.dark .choices button,body.dark button.secondary{background:#293a2e;color:#dce9df}
-body.dark .choices button.active,body.dark button:not(.secondary){background:#287346;color:white}body.dark .theme-toggle{background:#e2f4e7;color:#153d25;border-color:#a5d6b3}
-body.dark .note{background:#24352a;color:#d2e0d6}
-body.dark .team{border-color:#3b5041;background:#202d25}
-body.dark .head{color:#8bd2a1}
-body.dark .member{border-color:#35463a}
-body.dark #error{color:#ff8c8c}
-.theme-toggle{display:block;width:100%;margin:12px 0 16px;padding:13px 12px;font-size:15px;white-space:nowrap;background:#14532d;color:#fff;border:2px solid #0f4426}
-.app-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-</style></head><body><main class="app">
-<div class="app-header"><h1>🎲 Sorteio de Equipes</h1></div><button type="button" class="theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">🌙 ATIVAR MODO ESCURO</button><p>Monte equipes aleatoriamente, sem precisar de internet após a instalação.</p>
-<div class="section" style="border:0;padding:0;margin:0"><label>1. Quantas equipes?</label><div class="choices" id="teamChoices"><button type="button" data-n="2">2</button><button type="button" data-n="3" class="active">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
-<div class="section"><label>2. Quantas pessoas por equipe?</label><div class="choices" id="sizeChoices"><button type="button" data-size="3" class="active">3 pessoas</button><button type="button" data-size="5">5 pessoas</button></div><p class="small">Cada equipe terá 1 cabeça e até 2 ou 4 participantes sorteados.</p></div>
-<div class="section"><label>3. Cabeças das equipes</label><div id="heads"></div></div>
-<div class="section"><label for="people">4. Demais participantes</label><p class="small">Digite um nome por linha. Também pode separar por vírgulas ou ponto e vírgula. Não repita os cabeças nesta lista.</p><textarea id="people" placeholder="João&#10;Pedro&#10;Marcos&#10;Lucas&#10;André&#10;Paulo"></textarea><div class="note" id="summary"></div></div>
-<div id="error" role="alert" aria-live="polite"></div><button id="draw">🔀 Sortear equipes</button>
-<section id="results" class="section hidden"><h2>Resultado do sorteio</h2><div id="resultSummary" class="note"></div><div id="teamList"></div><div id="extras"></div><div class="actions"><button class="secondary" id="copy">📋 Copiar resultado</button><button class="secondary" id="again">🔄 Refazer sorteio</button></div></section>
-<div class="section note">O sorteio não é bloqueado quando faltam participantes. As equipes são preenchidas em ordem e só recebem participantes quando houver nomes suficientes para completar o grupo. Se não houver nomes suficientes para o próximo grupo, ele fica apenas com o cabeça; os nomes restantes são exibidos à parte.<br><br>Para instalar no Android: abra no Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.</div>
-</main><script>
-let teamCount=3,teamSize=3,lastResult=null;const $=id=>document.getElementById(id);
-const themeToggle=$('themeToggle');
-function applyTheme(theme){const dark=theme==='dark';document.documentElement.classList.toggle('dark',dark);document.body.classList.toggle('dark',dark);document.documentElement.style.colorScheme=dark?'dark':'light';document.body.style.colorScheme=dark?'dark':'light';themeToggle.textContent=dark?'☀️ ATIVAR MODO CLARO':'🌙 ATIVAR MODO ESCURO';themeToggle.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');themeToggle.setAttribute('aria-pressed',String(dark));document.querySelector('meta[name="theme-color"]').content=dark?'#101713':'#14532d';try{localStorage.setItem('sorteio-equipes-theme',dark?'dark':'light')}catch(e){}}
-let initialTheme='light';try{initialTheme=localStorage.getItem('sorteio-equipes-theme')||'light'}catch(e){}
-applyTheme(initialTheme);
-themeToggle.addEventListener('click',()=>applyTheme(document.body.classList.contains('dark')?'light':'dark'));
-
-function renderHeads(){const old=Array.from({length:teamCount},(_,i)=>$('head'+i)?.value||'');$('heads').innerHTML='';for(let i=0;i<teamCount;i++){const l=document.createElement('label');l.textContent='Equipe '+(i+1)+' — Cabeça';const inp=document.createElement('input');inp.id='head'+i;inp.placeholder='Nome do cabeça '+(i+1);inp.autocomplete='off';inp.value=old[i]||'';$('heads').append(l,inp)}updateSummary()}
-function updateSummary(){$('summary').textContent=teamCount+' equipes de até '+teamSize+' pessoas · '+(teamCount*(teamSize-1))+' vagas para participantes + '+teamCount+' cabeças. O sorteio funciona mesmo com menos nomes.'}
-function hideResults(){$('results').classList.add('hidden');$('error').textContent=''}
-document.querySelectorAll('#teamChoices [data-n]').forEach(b=>b.onclick=()=>{teamCount=Number(b.dataset.n);document.querySelectorAll('#teamChoices button').forEach(x=>x.classList.toggle('active',x===b));renderHeads();hideResults()});
-document.querySelectorAll('#sizeChoices [data-size]').forEach(b=>b.onclick=()=>{teamSize=Number(b.dataset.size);document.querySelectorAll('#sizeChoices button').forEach(x=>x.classList.toggle('active',x===b));updateSummary();hideResults()});
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function draw(){const heads=Array.from({length:teamCount},(_,i)=>$('head'+i).value.trim());const names=$('people').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);const unique=[...new Set(names)];$('error').textContent='';
-if(heads.some(x=>!x)){$('error').textContent='Preencha o nome do cabeça de todas as equipes.';return}
-if(new Set(heads.map(x=>x.toLocaleLowerCase('pt-BR'))).size!==heads.length){$('error').textContent='Não repita o mesmo cabeça em mais de uma equipe.';return}
-if(heads.some(h=>unique.some(p=>p.toLocaleLowerCase('pt-BR')===h.toLocaleLowerCase('pt-BR')))){$('error').textContent='Retire da lista de participantes os nomes que já são cabeças.';return}
-const shuffled=shuffle([...unique]),perTeam=teamSize-1;const completeTeams=Math.floor(shuffled.length/perTeam);let pos=0;
-lastResult=heads.map((head,i)=>{const members=i<completeTeams?shuffled.slice(pos,pos+perTeam):[];if(i<completeTeams)pos+=perTeam;return{head,members}});
-const extras=shuffled.slice(pos);$('teamList').innerHTML='';
-lastResult.forEach((t,i)=>{const card=document.createElement('div');card.className='team';const title=document.createElement('h3');title.textContent='EQUIPE '+(i+1);const head=document.createElement('div');head.className='head';head.textContent='👑 '+t.head+' — Cabeça';card.append(title,head);t.members.forEach((m,j)=>{const row=document.createElement('div');row.className='member';row.textContent=(j+1)+'. '+m;card.append(row)});if(t.members.length<teamSize-1){const empty=document.createElement('div');empty.className='small muted';empty.textContent='Equipe incompleta · '+(t.members.length+1)+'/'+teamSize+' pessoas';card.append(empty)}$('teamList').append(card)});
-$('extras').innerHTML='';if(extras.length){const box=document.createElement('div');box.className='note';box.textContent='Participantes não distribuídos (não há nomes suficientes para completar outra equipe): '+extras.join(', ');$('extras').append(box)}
-$('resultSummary').textContent='Sorteio concluído: '+lastResult.reduce((s,t)=>s+1+t.members.length,0)+' pessoas distribuídas em '+teamCount+' equipes. '+(extras.length?extras.length+' participante(s) excedente(s).':'');$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth'})}
-$('draw').onclick=draw;$('again').onclick=draw;
-$('copy').onclick=async()=>{if(!lastResult)return;let s=lastResult.map((t,i)=>'EQUIPE '+(i+1)+'\nCabeça: '+t.head+'\n'+t.members.map((m,j)=>(j+1)+'. '+m).join('\n')).join('\n\n');const extra=$('extras').textContent;if(extra)s+='\n\n'+extra;try{await navigator.clipboard.writeText(s);$('copy').textContent='✓ Resultado copiado';setTimeout(()=>$('copy').textContent='📋 Copiar resultado',1800)}catch(e){window.prompt('Copie o resultado:',s)}};
-renderHeads();if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+*{box-sizing:border-box}
+html{min-height:100%;width:100%;background:#f3f6f3;color-scheme:light}
+html[data-theme="dark"]{background:#101713;color-scheme:dark}
+body{margin:0;width:100%;min-height:100vh;min-height:100dvh;padding:12px;background:#f3f6f3;color:#17221b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-theme="dark"] body{background:#101713;color:#e6eee8}
+.page{width:100%;max-width:680px;margin:0 auto}
+.app{width:100%;padding:clamp(16px,4vw,24px);background:#fff;border-radius:20px;box-shadow:0 4px 22px #0001}
+html[data-theme="dark"] .app{background:#19231d;box-shadow:0 4px 22px #0005}
+h1{margin:0;font-size:clamp(23px,5vw,29px)}h2{font-size:21px}
+p{color:#59675e;margin:6px 0 16px;line-height:1.45}
+html[data-theme="dark"] p{color:#aab8ae}
+.section{border-top:1px solid #e4ebe5;padding-top:17px;margin-top:17px}
+html[data-theme="dark"] .section{border-color:#34443a}
+label{display:block;font-weight:650;margin:10px 0 6px}
+input,textarea{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:11px;font:inherit;background:#fff;color:#17221b}
+textarea{min-height:150px;resize:vertical}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea{background:#111a14;color:#edf5ef;border-color:#46594b}
+.choices{display:flex;gap:8px}
+button{border:0;border-radius:12px;padding:14px 12px;font:700 15px system-ui,sans-serif;background:#14532d;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #83c99a;outline-offset:2px}
+.choices button{flex:1;background:#e8f1e9;color:#14532d}
+.choices button.active{background:#14532d;color:white}
+html[data-theme="dark"] .choices button,html[data-theme="dark"] button.secondary{background:#293a2e;color:#dce9df}
+html[data-theme="dark"] .choices button.active{background:#287346;color:white}
+.theme-toggle{display:block;width:100%;margin:14px 0 16px}
+html[data-theme="dark"] .theme-toggle{background:#e2f4e7;color:#153d25}
+.primary{width:100%;margin-top:14px}
+.secondary{background:#e8eee9;color:#193d27}
+.note{background:#f0f5f1;padding:12px;border-radius:12px;color:#405348;font-size:14px;line-height:1.5}
+html[data-theme="dark"] .note{background:#24352a;color:#d2e0d6}
+.team{border:1px solid #dce6de;border-radius:14px;padding:14px;margin:12px 0}
+html[data-theme="dark"] .team{border-color:#3b5041;background:#202d25}
+.team h3{margin:0 0 12px}.head{font-weight:750;color:#14532d}
+html[data-theme="dark"] .head{color:#8bd2a1}
+.member{padding:7px 0;border-top:1px solid #edf1ed}
+html[data-theme="dark"] .member{border-color:#35463a}
+#error{color:#b42318;font-weight:600;margin-top:8px}
+html[data-theme="dark"] #error{color:#ff8c8c}
+.hidden{display:none!important}.small{font-size:13px}.muted{color:#68766d}
+html[data-theme="dark"] .muted{color:#aab8ae}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button{width:100%}
+@media(max-width:420px){.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page"><main class="app">
+<h1>🎲 Sorteio de Equipes</h1>
+<button type="button" class="theme-toggle" id="themeToggle">🌙 ATIVAR MODO ESCURO</button>
+<p>Monte equipes aleatoriamente. O aplicativo funciona sem internet depois de carregado.</p>
+<section style="border:0;padding:0;margin:0">
+<label>1. Quantas equipes?</label>
+<div class="choices" id="teamChoices">
+<button type="button" data-n="2">2</button><button type="button" data-n="3" class="active">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button>
+</div></section>
+<section class="section">
+<label>2. Quantas pessoas por equipe?</label>
+<div class="choices" id="sizeChoices">
+<button type="button" data-size="3" class="active">3 pessoas</button><button type="button" data-size="5">5 pessoas</button>
+</div><p class="small">Cada equipe terá 1 cabeça e até 2 ou 4 participantes sorteados.</p>
+</section>
+<section class="section"><label>3. Cabeças das equipes</label><div id="heads"></div></section>
+<section class="section">
+<label for="people">4. Demais participantes</label>
+<p class="small">Digite um nome por linha. Também pode separar por vírgulas ou ponto e vírgula. Não repita os cabeças nesta lista.</p>
+<textarea id="people" placeholder="João&#10;Pedro&#10;Marcos&#10;Lucas&#10;André&#10;Paulo"></textarea>
+<div class="note" id="summary"></div>
+</section>
+<div id="error" role="alert" aria-live="polite"></div>
+<button type="button" class="primary" id="draw">🔀 Sortear equipes</button>
+<section id="results" class="section hidden">
+<h2>Resultado do sorteio</h2><div id="resultSummary" class="note"></div>
+<div id="teamList"></div><div id="extras"></div>
+<div class="actions"><button type="button" class="secondary" id="copy">📋 Copiar resultado</button><button type="button" class="secondary" id="again">🔄 Refazer sorteio</button></div>
+</section>
+<section class="section note">O sorteio não é bloqueado quando faltam participantes. As equipes são preenchidas em ordem, somente quando houver nomes suficientes para completar o grupo. Se não houver nomes suficientes para a próxima equipe, ela fica apenas com o cabeça; os nomes que sobrarem são exibidos separadamente.<br><br>Para instalar no Android: abra no Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.</section>
+</main></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let teamCount=3,teamSize=3,lastResult=null,lastExtras=[];
+function applyTheme(theme){
+ const dark=theme==='dark';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.documentElement.style.colorScheme=dark?'dark':'light';
+ document.body.style.colorScheme=dark?'dark':'light';
+ $('themeColor').content=dark?'#101713':'#14532d';
+ $('themeToggle').textContent=dark?'☀️ ATIVAR MODO CLARO':'🌙 ATIVAR MODO ESCURO';
+ $('themeToggle').setAttribute('aria-pressed',String(dark));
+ try{localStorage.setItem('sorteio-equipes-theme',dark?'dark':'light')}catch(e){}
+}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+$('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+function updateSummary(){
+ $('summary').textContent=teamCount+' equipes de até '+teamSize+' pessoas · '+(teamCount*(teamSize-1))+' vagas para participantes, além dos '+teamCount+' cabeças. O sorteio funciona mesmo com menos nomes.';
+}
+function renderHeads(){
+ const previous=Array.from({length:teamCount},(_,i)=>$('head'+i)?.value||'');
+ const area=$('heads');area.replaceChildren();
+ for(let i=0;i<teamCount;i++){
+  const label=document.createElement('label');label.htmlFor='head'+i;label.textContent='Equipe '+(i+1)+' — Cabeça';
+  const input=document.createElement('input');input.id='head'+i;input.autocomplete='off';input.placeholder='Nome do cabeça '+(i+1);input.value=previous[i]||'';
+  area.append(label,input);
+ }
+ updateSummary();
+}
+function clearResults(){lastResult=null;lastExtras=[];$('results').classList.add('hidden');$('error').textContent=''}
+function selectChoice(container,button){
+ container.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));
+}
+$('teamChoices').addEventListener('click',event=>{
+ const b=event.target.closest('button[data-n]');if(!b)return;
+ teamCount=Number(b.dataset.n);selectChoice($('teamChoices'),b);renderHeads();clearResults();
+});
+$('sizeChoices').addEventListener('click',event=>{
+ const b=event.target.closest('button[data-size]');if(!b)return;
+ teamSize=Number(b.dataset.size);selectChoice($('sizeChoices'),b);updateSummary();clearResults();
+});
+function shuffle(items){
+ const a=items.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+function norm(s){return s.trim().toLocaleLowerCase('pt-BR')}
+function draw(){
+ const heads=Array.from({length:teamCount},(_,i)=>$('head'+i).value.trim());
+ const raw=$('people').value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+ const names=[],seen=new Set();
+ raw.forEach(name=>{const k=norm(name);if(!seen.has(k)){seen.add(k);names.push(name)}});
+ $('error').textContent='';
+ if(heads.some(h=>!h)){$('error').textContent='Preencha o nome do cabeça de todas as equipes.';return}
+ const headKeys=heads.map(norm);
+ if(new Set(headKeys).size!==headKeys.length){$('error').textContent='Não repita o mesmo cabeça em mais de uma equipe.';return}
+ if(headKeys.some(h=>seen.has(h))){$('error').textContent='Retire da lista de participantes os nomes que já são cabeças.';return}
+ const mixed=shuffle(names),slots=teamSize-1,complete=Math.floor(mixed.length/slots);
+ let cursor=0;
+ lastResult=heads.map((head,index)=>{
+  const members=index<complete?mixed.slice(cursor,cursor+slots):[];
+  if(index<complete)cursor+=slots;
+  return {head,members};
+ });
+ lastExtras=mixed.slice(cursor);
+ showResults();
+}
+function showResults(){
+ const list=$('teamList');list.replaceChildren();
+ lastResult.forEach((team,index)=>{
+  const card=document.createElement('div');card.className='team';
+  const title=document.createElement('h3');title.textContent='EQUIPE '+(index+1);
+  const head=document.createElement('div');head.className='head';head.textContent='👑 '+team.head+' — Cabeça';
+  card.append(title,head);
+  team.members.forEach((name,i)=>{const row=document.createElement('div');row.className='member';row.textContent=(i+1)+'. '+name;card.append(row)});
+  if(team.members.length<teamSize-1){const empty=document.createElement('div');empty.className='small muted';empty.textContent='Equipe incompleta · '+(team.members.length+1)+'/'+teamSize+' pessoas';card.append(empty)}
+  list.append(card);
+ });
+ const extras=$('extras');extras.replaceChildren();
+ if(lastExtras.length){const note=document.createElement('div');note.className='note';note.textContent='Participantes não distribuídos (não há nomes suficientes para completar outra equipe): '+lastExtras.join(', ');extras.append(note)}
+ const total=lastResult.reduce((n,t)=>n+1+t.members.length,0);
+ $('resultSummary').textContent='Sorteio concluído: '+total+' pessoas distribuídas em '+teamCount+' equipes. '+(lastExtras.length?lastExtras.length+' participante(s) não distribuído(s).':'Todos os participantes foram distribuídos.');
+ $('results').classList.remove('hidden');
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('draw').addEventListener('click',draw);
+$('again').addEventListener('click',draw);
+function makeResultText(){
+ return lastResult.map((t,i)=>'EQUIPE '+(i+1)+'\nCabeça: '+t.head+'\n'+t.members.map((m,j)=>(j+1)+'. '+m).join('\n')).join('\n\n')+(lastExtras.length?'\n\nParticipantes não distribuídos: '+lastExtras.join(', '):'');
+}
+async function copyResult(){
+ if(!lastResult)return;
+ const value=makeResultText();
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}
+  else{
+   const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
+   const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Não foi possível copiar');
+  }
+  $('copy').textContent='✓ Resultado copiado';
+  setTimeout(()=>$('copy').textContent='📋 Copiar resultado',1800);
+ }catch(e){window.prompt('Copie o resultado:',value)}
+}
+$('copy').addEventListener('click',copyResult);
+renderHeads();
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

@@ -47,7 +47,6 @@ function draw(){const heads=Array.from({length:n},(_,i)=>$('head'+i).value.trim(
 if(heads.some(x=>!x)){$('error').textContent='Preencha o nome do cabeça de todas as equipes.';return}
 if(new Set(heads).size!==heads.length){$('error').textContent='Não repita o mesmo cabeça em mais de uma equipe.';return}
 if(heads.some(x=>unique.includes(x))){$('error').textContent='Retire da lista os nomes que já são cabeças.';return}
-if(unique.length<n*(teamSize-1)){$('error').textContent='Adicione pelo menos '+(n*(teamSize-1))+' participantes para completar as equipes.';return}
 shuffle(unique);last=heads.map((head,i)=>({head,members:unique.slice(i*(teamSize-1),i*(teamSize-1)+(teamSize-1))}));const extras=unique.slice(n*(teamSize-1));$('teamList').innerHTML='';
 last.forEach((t,i)=>{const d=document.createElement('div');d.className='team';const h=document.createElement('h3');h.textContent='EQUIPE '+(i+1);const hd=document.createElement('div');hd.className='head';hd.textContent='👑 '+t.head+' — Cabeça';d.append(h,hd);t.members.forEach((m,j)=>{const x=document.createElement('div');x.className='member';x.textContent=(j+1)+'. '+m;d.append(x)});$('teamList').append(d)});
 $('extras').innerHTML='';if(extras.length){const p=document.createElement('div');p.className='note';p.textContent='Participantes sem equipe: '+extras.join(', ');$('extras').append(p)}

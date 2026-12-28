@@ -15,16 +15,16 @@ body.dark .section{border-color:#34443a}
 body.dark input,body.dark textarea{background:#111a14;color:#edf5ef;border-color:#46594b}
 body.dark input::placeholder,body.dark textarea::placeholder{color:#91a095}
 body.dark .choices button,body.dark button.secondary{background:#293a2e;color:#dce9df}
-body.dark .choices button.active,body.dark button:not(.secondary){background:#287346;color:white}
+body.dark .choices button.active,body.dark button:not(.secondary){background:#287346;color:white}body.dark .theme-toggle{background:#e2f4e7;color:#153d25;border-color:#a5d6b3}
 body.dark .note{background:#24352a;color:#d2e0d6}
 body.dark .team{border-color:#3b5041;background:#202d25}
 body.dark .head{color:#8bd2a1}
 body.dark .member{border-color:#35463a}
 body.dark #error{color:#ff8c8c}
-.theme-toggle{width:auto;margin:0;padding:9px 12px;font-size:14px;white-space:nowrap}
+.theme-toggle{display:block;width:100%;margin:12px 0 16px;padding:13px 12px;font-size:15px;white-space:nowrap;background:#14532d;color:#fff;border:2px solid #0f4426}
 .app-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style></head><body><main class="app">
-<div class="app-header"><h1>🎲 Sorteio de Equipes</h1><button type="button" class="secondary theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">🌙 Modo escuro</button></div><p>Monte equipes aleatoriamente, sem precisar de internet após a instalação.</p>
+<div class="app-header"><h1>🎲 Sorteio de Equipes</h1></div><button type="button" class="theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">🌙 ATIVAR MODO ESCURO</button><p>Monte equipes aleatoriamente, sem precisar de internet após a instalação.</p>
 <div class="section" style="border:0;padding:0;margin:0"><label>1. Quantas equipes?</label><div class="choices" id="teamChoices"><button type="button" data-n="2">2</button><button type="button" data-n="3" class="active">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
 <div class="section"><label>2. Quantas pessoas por equipe?</label><div class="choices" id="sizeChoices"><button type="button" data-size="3" class="active">3 pessoas</button><button type="button" data-size="5">5 pessoas</button></div><p class="small">Cada equipe terá 1 cabeça e até 2 ou 4 participantes sorteados.</p></div>
 <div class="section"><label>3. Cabeças das equipes</label><div id="heads"></div></div>

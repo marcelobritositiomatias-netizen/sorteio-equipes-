@@ -27,26 +27,28 @@ button.secondary{background:#e8eee9;color:#193d27}.note{background:#f0f5f1;paddi
 <h1>🎲 Sorteio de Equipes</h1><p>Monte equipes aleatoriamente, mesmo sem internet.</p>
 <div><label>1. Quantas equipes?</label><div class="choices">
 <button type="button" data-n="2">2</button><button type="button" data-n="3" class="active">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
-<div class="section"><label>2. Cabeças das equipes</label><div id="heads"></div></div>
-<div class="section"><label for="people">3. Demais participantes</label><p class="small">Digite um nome por linha. Não repita os cabeças nesta lista.</p>
+<div class="section"><label>2. Quantas pessoas por equipe?</label><div class="choices"><button type="button" data-size="3" class="active">3 pessoas</button><button type="button" data-size="5">5 pessoas</button></div></div>
+<div class="section"><label>3. Cabeças das equipes</label><div id="heads"></div></div>
+<div class="section"><label for="people">4. Demais participantes</label><p class="small">Digite um nome por linha. Não repita os cabeças nesta lista.</p>
 <textarea id="people" placeholder="João&#10;Pedro&#10;Marcos&#10;Lucas&#10;André&#10;Paulo"></textarea>
 <div class="note" id="summary">3 equipes · 6 participantes necessários + 3 cabeças.</div></div>
 <div id="error" role="alert"></div><button id="draw">🔀 Sortear equipes</button>
 <section id="results" class="section hidden"><h2>Resultado do sorteio</h2><div id="teamList"></div><div id="extras"></div>
 <button class="secondary" id="copy">📋 Copiar resultado</button><button class="secondary" id="again">🔄 Refazer sorteio</button></section>
-<div class="section note">Padrão: cada equipe terá 3 pessoas (1 cabeça + 2 sorteados). Participantes excedentes serão mostrados à parte.</div>
+<div class="section note">Escolha equipes com 3 pessoas (1 cabeça + 2 sorteados) ou 5 pessoas (1 cabeça + 4 sorteados). Participantes excedentes serão mostrados à parte.</div>
 </main>
 <script>
-let n=3,last=null;const $=id=>document.getElementById(id);
-function renderHeads(){ $('heads').innerHTML='';for(let i=0;i<n;i++){const l=document.createElement('label');l.textContent='Equipe '+(i+1)+' — Cabeça';const inp=document.createElement('input');inp.id='head'+i;inp.placeholder='Nome do cabeça '+(i+1);inp.autocomplete='off';$('heads').append(l,inp)}$('summary').textContent=n+' equipes · '+(n*2)+' participantes necessários + '+n+' cabeças.'}
+let n=3,teamSize=3,last=null;const $=id=>document.getElementById(id);
+function renderHeads(){ $('heads').innerHTML='';for(let i=0;i<n;i++){const l=document.createElement('label');l.textContent='Equipe '+(i+1)+' — Cabeça';const inp=document.createElement('input');inp.id='head'+i;inp.placeholder='Nome do cabeça '+(i+1);inp.autocomplete='off';$('heads').append(l,inp)}$('summary').textContent=n+' equipes · '+(n*(teamSize-1))+' participantes necessários + '+n+' cabeças ('+teamSize+' por equipe).'}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=Number(b.dataset.n);document.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('active',x===b));renderHeads();$('results').classList.add('hidden')});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{teamSize=Number(b.dataset.size);document.querySelectorAll('[data-size]').forEach(x=>x.classList.toggle('active',x===b));renderHeads();$('results').classList.add('hidden')});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(){const heads=Array.from({length:n},(_,i)=>$('head'+i).value.trim());const people=$('people').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);const unique=[...new Set(people)];$('error').textContent='';
 if(heads.some(x=>!x)){$('error').textContent='Preencha o nome do cabeça de todas as equipes.';return}
 if(new Set(heads).size!==heads.length){$('error').textContent='Não repita o mesmo cabeça em mais de uma equipe.';return}
 if(heads.some(x=>unique.includes(x))){$('error').textContent='Retire da lista os nomes que já são cabeças.';return}
-if(unique.length<n*2){$('error').textContent='Adicione pelo menos '+(n*2)+' participantes para completar as equipes.';return}
-shuffle(unique);last=heads.map((head,i)=>({head,members:unique.slice(i*2,i*2+2)}));const extras=unique.slice(n*2);$('teamList').innerHTML='';
+if(unique.length<n*(teamSize-1)){$('error').textContent='Adicione pelo menos '+(n*(teamSize-1))+' participantes para completar as equipes.';return}
+shuffle(unique);last=heads.map((head,i)=>({head,members:unique.slice(i*(teamSize-1),i*(teamSize-1)+(teamSize-1))}));const extras=unique.slice(n*(teamSize-1));$('teamList').innerHTML='';
 last.forEach((t,i)=>{const d=document.createElement('div');d.className='team';const h=document.createElement('h3');h.textContent='EQUIPE '+(i+1);const hd=document.createElement('div');hd.className='head';hd.textContent='👑 '+t.head+' — Cabeça';d.append(h,hd);t.members.forEach((m,j)=>{const x=document.createElement('div');x.className='member';x.textContent=(j+1)+'. '+m;d.append(x)});$('teamList').append(d)});
 $('extras').innerHTML='';if(extras.length){const p=document.createElement('div');p.className='note';p.textContent='Participantes sem equipe: '+extras.join(', ');$('extras').append(p)}
 $('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth'})}

@@ -6,8 +6,25 @@
 <title>Sorteio de Equipes</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17221b;background:#f3f6f3}*{box-sizing:border-box}body{margin:0;padding:16px;max-width:680px;margin:auto}.app{background:white;border-radius:20px;padding:clamp(16px,4vw,24px);box-shadow:0 4px 22px #0001}h1{margin:0 0 5px;font-size:clamp(23px,5vw,29px)}h2{font-size:21px}p{color:#59675e;margin:5px 0 16px}.section{border-top:1px solid #e4ebe5;padding-top:17px;margin-top:17px}label{display:block;font-weight:650;margin:10px 0 6px}input,textarea{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:11px;font:inherit;background:white}textarea{min-height:150px;resize:vertical}.choices{display:flex;gap:8px}.choices button{flex:1;background:#e8f1e9;color:#14532d;margin-top:0}.choices button.active{background:#14532d;color:white}button{border:0;border-radius:12px;padding:14px 12px;font:inherit;font-weight:700;background:#14532d;color:white;cursor:pointer;margin-top:10px;width:100%}button.secondary{background:#e8eee9;color:#193d27}.note{background:#f0f5f1;padding:12px;border-radius:12px;color:#405348;font-size:14px}.team{border:1px solid #dce6de;border-radius:14px;padding:14px;margin:12px 0}.team h3{margin:0 0 12px}.head{font-weight:750;color:#14532d}.member{padding:7px 0;border-top:1px solid #edf1ed}#error{color:#b42318;font-weight:600}.hidden{display:none}.small{font-size:13px}.muted{color:#68766d}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{margin-top:8px}@media(max-width:420px){body{padding:9px}.app{border-radius:15px}.actions{grid-template-columns:1fr}}
+
+/* Modo escuro */
+body.dark{background:#101713;color:#e6eee8}
+body.dark .app{background:#19231d;box-shadow:0 4px 22px #0005}
+body.dark p,body.dark .muted{color:#aab8ae}
+body.dark .section{border-color:#34443a}
+body.dark input,body.dark textarea{background:#111a14;color:#edf5ef;border-color:#46594b}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#91a095}
+body.dark .choices button,body.dark button.secondary{background:#293a2e;color:#dce9df}
+body.dark .choices button.active,body.dark button:not(.secondary){background:#287346;color:white}
+body.dark .note{background:#24352a;color:#d2e0d6}
+body.dark .team{border-color:#3b5041;background:#202d25}
+body.dark .head{color:#8bd2a1}
+body.dark .member{border-color:#35463a}
+body.dark #error{color:#ff8c8c}
+.theme-toggle{width:auto;margin:0;padding:9px 12px;font-size:14px;white-space:nowrap}
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style></head><body><main class="app">
-<h1>🎲 Sorteio de Equipes</h1><p>Monte equipes aleatoriamente, sem precisar de internet após a instalação.</p>
+<div class="app-header"><h1>🎲 Sorteio de Equipes</h1><button type="button" class="secondary theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">🌙 Modo escuro</button></div><p>Monte equipes aleatoriamente, sem precisar de internet após a instalação.</p>
 <div class="section" style="border:0;padding:0;margin:0"><label>1. Quantas equipes?</label><div class="choices" id="teamChoices"><button type="button" data-n="2">2</button><button type="button" data-n="3" class="active">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
 <div class="section"><label>2. Quantas pessoas por equipe?</label><div class="choices" id="sizeChoices"><button type="button" data-size="3" class="active">3 pessoas</button><button type="button" data-size="5">5 pessoas</button></div><p class="small">Cada equipe terá 1 cabeça e até 2 ou 4 participantes sorteados.</p></div>
 <div class="section"><label>3. Cabeças das equipes</label><div id="heads"></div></div>
@@ -17,6 +34,12 @@
 <div class="section note">O sorteio não é bloqueado quando faltam participantes. As equipes são preenchidas em ordem e só recebem participantes quando houver nomes suficientes para completar o grupo. Se não houver nomes suficientes para o próximo grupo, ele fica apenas com o cabeça; os nomes restantes são exibidos à parte.<br><br>Para instalar no Android: abra no Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.</div>
 </main><script>
 let teamCount=3,teamSize=3,lastResult=null;const $=id=>document.getElementById(id);
+const themeToggle=$('themeToggle');
+function applyTheme(theme){const dark=theme==='dark';document.body.classList.toggle('dark',dark);themeToggle.textContent=dark?'☀️ Modo claro':'🌙 Modo escuro';themeToggle.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');themeToggle.setAttribute('aria-pressed',String(dark));document.querySelector('meta[name="theme-color"]').content=dark?'#101713':'#14532d'}
+let savedTheme='light';try{savedTheme=localStorage.getItem('sorteio-theme')||'light'}catch(e){}
+applyTheme(savedTheme);
+themeToggle.onclick=()=>{const next=document.body.classList.contains('dark')?'light':'dark';applyTheme(next);try{localStorage.setItem('sorteio-theme',next)}catch(e){}};
+
 function renderHeads(){const old=Array.from({length:teamCount},(_,i)=>$('head'+i)?.value||'');$('heads').innerHTML='';for(let i=0;i<teamCount;i++){const l=document.createElement('label');l.textContent='Equipe '+(i+1)+' — Cabeça';const inp=document.createElement('input');inp.id='head'+i;inp.placeholder='Nome do cabeça '+(i+1);inp.autocomplete='off';inp.value=old[i]||'';$('heads').append(l,inp)}updateSummary()}
 function updateSummary(){$('summary').textContent=teamCount+' equipes de até '+teamSize+' pessoas · '+(teamCount*(teamSize-1))+' vagas para participantes + '+teamCount+' cabeças. O sorteio funciona mesmo com menos nomes.'}
 function hideResults(){$('results').classList.add('hidden');$('error').textContent=''}
